@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dungeon Survival</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="app">
+        <header class="topbar">
+            <div class="logo">⚔ DUNGEON SURVIVAL</div>
+            <div class="top-actions">
+                <button id="rankingOpen">ランキング</button>
+                <button id="settingsOpen">設定</button>
+            </div>
+        </header>
+
+        <section id="titleScreen" class="screen">
+            <div class="hero">
+                <div class="hero-icon">🏰</div>
+                <h1>DUNGEON<br>SURVIVAL</h1>
+                <p>ダンジョンで生き残り、最強の冒険者を目指せ！</p>
+            </div>
+
+            <h2>GAME MODE</h2>
+            <div class="mode-grid">
+                <button class="mode-card" data-mode="survival">
+                    <span class="mode-icon">♾️</span>
+                    <strong>A. エンドレスサバイバル</strong>
+                    <small>敵の大群からできるだけ長く生き残ろう。</small>
+                </button>
+                <button class="mode-card" data-mode="dungeon">
+                    <span class="mode-icon">🗝️</span>
+                    <strong>B. ダンジョン攻略</strong>
+                    <small>敵を倒しながらステージを進もう。</small>
+                </button>
+                <button class="mode-card" data-mode="roguelike">
+                    <span class="mode-icon">🎲</span>
+                    <strong>C. ローグライク</strong>
+                    <small>毎回変わる敵や強化を楽しもう。</small>
+                </button>
+            </div>
+
+            <h2>CHARACTER SELECT</h2>
+            <div id="characterList" class="character-grid">
+                <button class="character-card selected" data-character="warrior">
+                    <span>🛡️</span><strong>戦士</strong><small>HPが高い</small>
+                </button>
+                <button class="character-card" data-character="rogue">
+                    <span>🗡️</span><strong>盗賊</strong><small>移動が速い</small>
+                </button>
+                <button class="character-card" data-character="mage">
+                    <span>🔮</span><strong>魔法使い</strong><small>攻撃力が高い</small>
+                </button>
+            </div>
+
+            <button id="startButton" class="primary-button">冒険を始める</button>
+        </section>
+
+        <section id="gameScreen" class="screen hidden">
+            <div class="game-info">
+                <div class="stat">
+                    <span>❤️ HP</span>
+                    <strong id="hpText">100 / 100</strong>
+                    <div class="bar"><div id="hpBar" class="bar-fill hp-fill"></div></div>
+                </div>
+                <div class="stat">
+                    <span>⭐ LEVEL</span>
+                    <strong id="levelText">1</strong>
+                    <div class="bar"><div id="xpBar" class="bar-fill xp-fill"></div></div>
+                </div>
+                <div class="stat compact"><span>🪙 SCORE</span><strong id="scoreText">0</strong></div>
+                <div class="stat compact"><span>⏱ TIME</span><strong id="timeText">0:00</strong></div>
+                <div class="stat compact"><span>STAGE</span><strong id="stageText">1</strong></div>
+            </div>
+
+            <div class="canvas-wrap">
+                <canvas id="gameCanvas" width="800" height="520"></canvas>
+                <div id="bossPanel" class="boss-panel hidden">
+                    <strong id="bossName">DUNGEON BOSS</strong>
+                    <div class="bar boss-bar"><div id="bossBar" class="bar-fill"></div></div>
+                </div>
+                <div id="levelPanel" class="overlay hidden">
+                    <div class="dialog">
+                        <h2>LEVEL UP!</h2>
+                        <p>強化する能力を選んでください</p>
+                        <div id="upgradeChoices" class="upgrade-list"></div>
+                    </div>
+                </div>
+                <div id="gameOverPanel" class="overlay hidden">
+                    <div class="dialog">
+                        <h2 id="resultTitle">GAME OVER</h2>
+                        <p id="resultText"></p>
+                        <button id="retryButton" class="primary-button">もう一度遊ぶ</button>
+                        <button id="homeButton" class="secondary-button">タイトルに戻る</button>
+                    </div>
+                </div>
+                <div id="pausePanel" class="overlay hidden">
+                    <div class="dialog">
+                        <h2>PAUSE</h2>
+                        <button id="resumeButton" class="primary-button">ゲームに戻る</button>
+                        <button id="pauseHomeButton" class="secondary-button">タイトルに戻る</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-controls">
+                <span id="modeLabel">SURVIVAL</span>
+                <span>移動：WASD / 矢印キー　攻撃：スペース</span>
+                <button id="pauseButton">一時停止</button>
+            </div>
+
+            <div class="mobile-controls">
+                <div id="joystick" class="joystick">
+                    <div id="stick" class="stick"></div>
+                </div>
+                <button id="mobileAttack" class="attack-button">⚔ 攻撃</button>
+            </div>
+        </section>
+
+        <section id="settingsScreen" class="screen hidden">
+            <h1>ゲーム設定</h1>
+            <div class="settings-box">
+                <label>
+                    難易度
+                    <select id="difficulty">
+                        <option value="easy">簡単</option>
+                        <option value="normal" selected>普通</option>
+                        <option value="hard">難しい</option>
+                    </select>
+                </label>
+                <label>
+                    敵の出現数
+                    <input id="enemyCount" type="range" min="1" max="10" value="5">
+                    <span id="enemyCountValue">5</span>
+                </label>
+                <label>
+                    ボスのHP
+                    <input id="bossHP" type="range" min="50" max="500" step="10" value="150">
+                    <span id="bossHPValue">150</span>
+                </label>
+                <label>
+                    回復アイテムの回復量
+                    <input id="healAmount" type="range" min="10" max="100" step="5" value="30">
+                    <span id="healAmountValue">30</span>
+                </label>
+                <label>
+                    効果音
+                    <input id="soundEnabled" type="checkbox" checked>
+                </label>
+                <button id="saveSettings" class="primary-button">設定を保存</button>
+                <button id="resetSettings" class="secondary-button">初期設定に戻す</button>
+                <button class="secondary-button backHome">戻る</button>
+            </div>
+        </section>
+
+        <section id="rankingScreen" class="screen hidden">
+            <h1>🏆 ランキング</h1>
+            <div id="rankingList" class="ranking-list"></div>
+            <button id="clearRanking" class="secondary-button">ランキングをリセット</button>
+            <button class="secondary-button backHome">戻る</button>
+        </section>
+
+        <footer>Dungeon Survival | My First Web Game</footer>
+    </main>
+    <script src="script.js"></script>
+</body>
+</html>
